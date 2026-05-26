@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cursor vs OpenCode in Dev Spaces — Integration Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&family=Red+Hat+Text:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZZ+ROoYfE2K2V2Q==" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <style>
+    :root {
+      --rh-red: #EE0000;
+      --rh-red-dark: #CC0000;
+      --rh-red-glow: rgba(238, 0, 0, 0.15);
+      --bg-primary: #ffffff;
+      --bg-secondary: #f6f8fa;
+      --bg-card: #ffffff;
+      --bg-elevated: #f6f8fa;
+      --border: #d1d9e0;
+      --border-subtle: #e8ecf0;
+      --text-primary: #1f2328;
+      --text-secondary: #59636e;
+      --text-muted: #818b98;
+      --success: #1a7f37;
+      --success-bg: rgba(26, 127, 55, 0.08);
+      --warning: #9a6700;
+      --warning-bg: rgba(154, 103, 0, 0.08);
+      --failure: #d1242f;
+      --failure-bg: rgba(209, 36, 47, 0.08);
+      --partial: #0969da;
+      --partial-bg: rgba(9, 105, 218, 0.08);
+      --not-tested: #818b98;
+      --not-tested-bg: rgba(129, 139, 152, 0.08);
+      --demo-accent: #6366f1;
+      --demo-accent-dark: #4f46e5;
+      --demo-bg: rgba(99, 102, 241, 0.06);
+      --demo-border: rgba(99, 102, 241, 0.25);
+      --header-height: 64px;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-height) + 24px);
+    }
+
+    body {
+      font-family: 'Red Hat Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% -10%, rgba(238, 0, 0, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, rgba(238, 0, 0, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      height: var(--header-height);
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: box-shadow var(--transition);
+    }
+
+    .header.scrolled {
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--rh-red);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: white;
+      box-shadow: 0 0 20px var(--rh-red-glow);
+    }
+
+    .logo-text {
+      font-family: 'Red Hat Display', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .logo-text span {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      transition: color var(--transition), background var(--transition);
+    }
+
+    .nav a:hover {
+      color: var(--text-primary);
+      background: var(--bg-elevated);
+    }
+
+    .nav a.active {
+      color: var(--rh-red);
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 64px 24px 48px;
+      animation: fadeUp 0.8s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(238, 0, 0, 0.06);
+      border: 1px solid rgba(238, 0, 0, 0.2);
+      color: var(--rh-red);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--rh-red);
+    }
+
+    .hero-subtitle {
+      font-size: 1.125rem;
+      color: var(--text-secondary);
+      max-width: 720px;
+      margin-bottom: 32px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta span {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-meta i {
+      color: var(--rh-red);
+    }
+
+    /* Main content */
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+
+    .section {
+      margin-bottom: 80px;
+      animation: fadeUp 0.8s ease-out backwards;
+    }
+
+    .section:nth-child(1) { animation-delay: 0.1s; }
+    .section:nth-child(2) { animation-delay: 0.2s; }
+    .section:nth-child(3) { animation-delay: 0.3s; }
+    .section:nth-child(4) { animation-delay: 0.4s; }
+
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 40px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-number {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      background: linear-gradient(135deg, var(--rh-red), var(--rh-red-dark));
+      border-radius: var(--radius);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Red Hat Display', sans-serif;
+      font-weight: 700;
+      font-size: 1.25rem;
+      color: white;
+      box-shadow: 0 4px 16px var(--rh-red-glow);
+    }
+
+    .section-title {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: clamp(1.5rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 32px;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 11px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--rh-red), var(--border));
+      border-radius: 2px;
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 24px;
+      animation: fadeUp 0.6s ease-out backwards;
+    }
+
+    .timeline-item:nth-child(1) { animation-delay: 0.05s; }
+    .timeline-item:nth-child(2) { animation-delay: 0.1s; }
+    .timeline-item:nth-child(3) { animation-delay: 0.15s; }
+    .timeline-item:nth-child(4) { animation-delay: 0.2s; }
+    .timeline-item:nth-child(5) { animation-delay: 0.25s; }
+    .timeline-item:nth-child(6) { animation-delay: 0.3s; }
+
+    .timeline-dot {
+      position: absolute;
+      left: -32px;
+      top: 24px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      z-index: 1;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .timeline-dot.success { background: var(--success); color: white; }
+    .timeline-dot.warning { background: var(--warning); color: white; }
+    .timeline-dot.failure { background: var(--failure); color: white; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(238, 0, 0, 0.3);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title i {
+      color: var(--rh-red);
+      font-size: 1rem;
+    }
+
+    .status-badge {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 100px;
+      white-space: nowrap;
+    }
+
+    .status-badge.success { background: var(--success-bg); color: var(--success); border: 1px solid rgba(26, 127, 55, 0.2); }
+    .status-badge.warning { background: var(--warning-bg); color: var(--warning); border: 1px solid rgba(154, 103, 0, 0.2); }
+    .status-badge.failure { background: var(--failure-bg); color: var(--failure); border: 1px solid rgba(209, 36, 47, 0.2); }
+
+    .card-body {
+      color: var(--text-secondary);
+      font-size: 0.925rem;
+    }
+
+    .card-body p {
+      margin-bottom: 12px;
+    }
+
+    .card-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .card-body ul {
+      list-style: none;
+      margin-top: 12px;
+    }
+
+    .card-body li {
+      position: relative;
+      padding-left: 20px;
+      margin-bottom: 8px;
+    }
+
+    .card-body li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rh-red);
+    }
+
+    .card-body li.warning-item::before { background: var(--warning); }
+    .card-body li.failure-item::before { background: var(--failure); }
+
+    code, .code-inline {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+      background: #f0f3f6;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #24292f;
+    }
+
+    .card-body pre {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      background: #f0f3f6;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      overflow-x: auto;
+      color: #24292f;
+      line-height: 1.5;
+      margin: 12px 0;
+    }
+
+    .card-body pre code {
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    /* Summary box */
+    .summary-box {
+      margin-top: 40px;
+      background: linear-gradient(135deg, rgba(238, 0, 0, 0.04) 0%, #fafbfc 50%);
+      border: 1px solid rgba(238, 0, 0, 0.18);
+      border-radius: var(--radius);
+      padding: 32px;
+      animation: fadeUp 0.8s ease-out 0.35s backwards;
+    }
+
+    .summary-box h3 {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .summary-box h3 i {
+      color: var(--rh-red);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .summary-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 20px;
+      text-align: center;
+      transition: transform var(--transition);
+    }
+
+    .summary-stat:hover {
+      transform: scale(1.02);
+    }
+
+    .summary-stat .value {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--rh-red);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .summary-stat .label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .summary-list {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-list h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .broken-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .broken-tag {
+      background: var(--failure-bg);
+      border: 1px solid rgba(209, 36, 47, 0.15);
+      color: var(--failure);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 100px;
+    }
+
+    /* Comparison cards */
+    .comparison-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .comparison-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+      animation: fadeUp 0.6s ease-out backwards;
+    }
+
+    .comparison-card:nth-child(1) { animation-delay: 0.05s; }
+    .comparison-card:nth-child(2) { animation-delay: 0.1s; }
+    .comparison-card:nth-child(3) { animation-delay: 0.15s; }
+    .comparison-card:nth-child(4) { animation-delay: 0.2s; }
+    .comparison-card:nth-child(5) { animation-delay: 0.25s; }
+    .comparison-card:nth-child(6) { animation-delay: 0.3s; }
+
+    .comparison-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(238, 0, 0, 0.25);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    }
+
+    .comparison-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 20px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .comparison-test-num {
+      font-family: 'Red Hat Display', sans-serif;
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--rh-red);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .comparison-feature {
+      font-family: 'Red Hat Display', sans-serif;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 100px;
+    }
+
+    .result-badge.partial { background: var(--partial-bg); color: var(--partial); border: 1px solid rgba(9, 105, 218, 0.2); }
+    .result-badge.pass { background: var(--success-bg); color: var(--success); border: 1px solid rgba(26, 127, 55, 0.2); }
+    .result-badge.fail { background: var(--failure-bg); color: var(--failure); border: 1px solid rgba(209, 36, 47, 0.2); }
+    .result-badge.not-tested { background: var(--not-tested-bg); color: var(--not-tested); border: 1px solid rgba(129, 139, 152, 0.2); }
+
+    .comparison-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+    }
+
+    .comparison-side {
+      padding: 24px;
+    }
+
+    .comparison-side:first-child {
+      border-right: 1px solid var(--border);
+    }
+
+    .comparison-side-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 12px;
+    }
+
+    .comparison-side-label.cursor { color: #0969da; }
+    .comparison-side-label.opencode { color: var(--rh-red); }
+
+    .comparison-side-label i {
+      font-size: 1rem;
+    }
+
+    .comparison-side p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+    /* Demo Prompt blocks */
+    .demo-prompt {
+      margin: 0 24px 24px;
+      background: linear-gradient(135deg, var(--demo-bg) 0%, rgba(139, 92, 246, 0.04) 100%);
+      border: 1px solid var(--demo-border);
+      border-left: 4px solid var(--demo-accent);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .demo-prompt-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: rgba(99, 102, 241, 0.1);
+      border-bottom: 1px solid var(--demo-border);
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--demo-accent-dark);
+    }
+
+    .demo-prompt-header i {
+      font-size: 0.95rem;
+      color: var(--demo-accent);
+    }
+
+    .demo-prompt-body {
+      padding: 16px;
+    }
+
+    .demo-prompt-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .demo-prompt-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid var(--demo-border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      color: var(--text-primary);
+      line-height: 1.55;
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .demo-prompt-text:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .demo-prompt-text::before {
+      content: '>';
+      position: absolute;
+      left: 8px;
+      top: 14px;
+      color: var(--demo-accent);
+      font-weight: 700;
+      opacity: 0.5;
+    }
+
+    .demo-prompt-text {
+      padding-left: 28px;
+    }
+
+    .demo-prompt-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--demo-border);
+    }
+
+    .demo-prompt-meta.single-col {
+      grid-template-columns: 1fr;
+    }
+
+    .demo-prompt-meta p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .demo-prompt-meta p strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .demo-prompt-meta .prereq {
+      background: var(--warning-bg);
+      border: 1px solid rgba(154, 103, 0, 0.15);
+      border-radius: 6px;
+      padding: 12px 14px;
+    }
+
+    .demo-prompt-meta .prereq strong {
+      color: var(--warning);
+    }
+
+    .demo-prompt-meta .expected strong {
+      color: var(--success);
+    }
+
+    .demo-prompt-note {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--failure-bg);
+      border: 1px solid rgba(209, 36, 47, 0.15);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .demo-prompt-note strong {
+      color: var(--failure);
+    }
+
+    .demo-prompt-separator {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--demo-accent);
+      margin: 16px 0 8px;
+    }
+
+    /* Key Takeaways */
+    .takeaways {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .takeaways::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--rh-red), var(--rh-red-dark), var(--rh-red));
+    }
+
+    .takeaways h2 {
+      font-family: 'Red Hat Display', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .takeaways h2 i {
+      color: var(--rh-red);
+    }
+
+    .takeaway-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .takeaway-list li {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 20px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .takeaway-list li:hover {
+      border-color: rgba(238, 0, 0, 0.3);
+      transform: translateX(4px);
+    }
+
+    .takeaway-icon {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      background: rgba(238, 0, 0, 0.08);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--rh-red);
+      font-size: 1rem;
+    }
+
+    .takeaway-list li.highlight {
+      background: linear-gradient(135deg, rgba(238, 0, 0, 0.06), var(--bg-elevated));
+      border-color: rgba(238, 0, 0, 0.25);
+    }
+
+    .takeaway-list li.highlight .takeaway-icon {
+      background: var(--rh-red);
+      color: white;
+    }
+
+    .takeaway-text {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .takeaway-text strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Footer */
+    footer {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    footer .timestamp {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    footer .timestamp i {
+      color: var(--rh-red);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .nav {
+        display: none;
+      }
+
+      .comparison-body {
+        grid-template-columns: 1fr;
+      }
+
+      .comparison-side:first-child {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .demo-prompt-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .demo-prompt {
+        margin: 0 16px 16px;
+      }
+
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero {
+        padding-top: 40px;
+      }
+
+      .timeline {
+        padding-left: 28px;
+      }
+
+      .timeline-dot {
+        left: -28px;
+        width: 20px;
+        height: 20px;
+        font-size: 8px;
+      }
+    }
+
+    /* Print styles */
+    @media print {
+      body {
+        background: white;
+        color: #1a1a1a;
+        font-size: 11pt;
+      }
+
+      body::before {
+        display: none;
+      }
+
+      .header {
+        position: static;
+        background: white;
+        border-bottom: 2px solid #EE0000;
+        box-shadow: none;
+      }
+
+      .logo-icon {
+        box-shadow: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .nav {
+        display: none;
+      }
+
+      .hero-badge {
+        border: 1px solid #ccc;
+        background: #f5f5f5;
+        color: #333;
+      }
+
+      .hero h1 em {
+        color: #EE0000;
+      }
+
+      .hero-meta {
+        color: #666;
+      }
+
+      .section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 40px;
+      }
+
+      .card, .comparison-card, .takeaways, .summary-box, .demo-prompt {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background: #f9f9f9;
+        border: 1px solid #ddd;
+        box-shadow: none;
+      }
+
+      .demo-prompt-text {
+        background: #fff;
+      }
+
+      .card:hover, .comparison-card:hover, .takeaway-list li:hover, .summary-stat:hover {
+        transform: none;
+      }
+
+      .timeline::before {
+        background: #ccc;
+      }
+
+      .section-number {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .status-badge, .result-badge, .broken-tag {
+        border: 1px solid #999;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      .comparison-header {
+        background: #eee;
+      }
+
+      .takeaways::before {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      footer {
+        border-top: 1px solid #ccc;
+        color: #666;
+      }
+
+      a {
+        color: #EE0000;
+        text-decoration: none;
+      }
+
+      @page {
+        margin: 1.5cm;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-code-compare"></i></div>
+        <div class="logo-text">Cursor <span>vs</span> OpenCode</div>
+      </a>
+      <nav class="nav">
+        <a href="#plumbing">Plumbing</a>
+        <a href="#demo">Demo</a>
+        <a href="#persistence">Persistence</a>
+        <a href="#takeaways">Takeaways</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-badge">
+      <i class="fa-solid fa-flask"></i>
+      Dev Spaces Integration Report
+    </div>
+    <h1>Cursor IDE vs <em>OpenCode</em> in Dev Spaces</h1>
+    <p class="hero-subtitle">
+      A hands-on evaluation of integrating OpenCode into Red Hat OpenShift Dev Spaces —
+      documenting every manual step, workaround, and failure mode encountered along the way.
+    </p>
+    <div class="hero-meta">
+      <span><i class="fa-solid fa-server"></i> UBI9 Universal Developer Image</span>
+      <span><i class="fa-solid fa-cube"></i> OpenCode 1.15.10</span>
+      <span><i class="fa-solid fa-cloud"></i> OpenShift Dev Spaces</span>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- SECTION 1 -->
+    <section class="section" id="plumbing">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div>
+          <h2 class="section-title">The Plumbing — Integrating OpenCode in Dev Spaces</h2>
+          <p class="section-desc">Every manual integration step required to get OpenCode working inside a Dev Spaces container.</p>
+        </div>
+      </div>
+
+      <div class="timeline">
+
+        <article class="timeline-item">
+          <div class="timeline-dot success"><i class="fa-solid fa-check"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-download"></i> Installing OpenCode</h3>
+              <span class="status-badge success"><i class="fa-solid fa-circle-check"></i> Success</span>
+            </div>
+            <div class="card-body">
+              <p>Downloaded and installed <strong>OpenCode 1.15.10</strong> binary inside the Dev Spaces container running the UBI9-based universal developer image.</p>
+              <p>Had to use the <strong>Linux AMD64</strong> binary — the default architecture selection did not match the container environment.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-sliders"></i> Configuring the LLM Provider</h3>
+              <span class="status-badge warning"><i class="fa-solid fa-circle-exclamation"></i> Warning</span>
+            </div>
+            <div class="card-body">
+              <p>Set up <code>opencode.json</code> at project root with provider configuration. Initially used <strong>Anthropic Claude Sonnet 4</strong>, later switched to the free model <strong>Nemotron 3 Super Free</strong> due to cost constraints.</p>
+              <p>API keys stored in plain text config file — <strong>no secrets management</strong> available in this setup.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-plug"></i> Setting up MCP Servers</h3>
+              <span class="status-badge warning"><i class="fa-solid fa-circle-exclamation"></i> Warning</span>
+            </div>
+            <div class="card-body">
+              <p>Configured two MCP servers in <code>opencode.json</code>:</p>
+              <ul>
+                <li><strong>filesystem MCP</strong> — npm-based (<code>@modelcontextprotocol/server-filesystem</code>) — worked fine</li>
+                <li class="failure-item"><strong>fetch MCP</strong> — Original npm package <code>@anthropic/mcp-server-fetch</code> was <strong>removed from npm registry</strong> (404). Had to install Python-based <code>mcp-server-fetch</code> via pip3 as replacement</li>
+                <li class="warning-item">MCP processes crash under memory pressure — container running at <strong>82% memory</strong> utilization</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-wand-magic-sparkles"></i> Creating Agent Skills</h3>
+              <span class="status-badge warning"><i class="fa-solid fa-circle-exclamation"></i> Warning</span>
+            </div>
+            <div class="card-body">
+              <p>Created <code>clean-notes</code> skill in <code>.opencode/skills/clean-notes/SKILL.md</code>.</p>
+              <p>Initial version generated by the free model was missing <strong>required YAML frontmatter</strong> (<code>name</code> and <code>description</code> fields). The skill was <strong>silently ignored</strong> until frontmatter was added manually.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot failure"><i class="fa-solid fa-xmark"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-brands fa-google"></i> Google Workspace Integration</h3>
+              <span class="status-badge failure"><i class="fa-solid fa-circle-xmark"></i> Failure</span>
+            </div>
+            <div class="card-body">
+              <p>Multi-step integration nightmare:</p>
+              <ul>
+                <li class="failure-item">Downloaded <code>gws</code> CLI binary — pre-built binary required <strong>GLIBC_2.39</strong> but UBI9 container only has <strong>GLIBC_2.34</strong>. Had to find and use a MUSL static binary instead</li>
+                <li class="failure-item"><strong>OAuth authentication</strong> — Standard browser-based OAuth flow doesn't work in headless containers. Had to use <code>--no-browser</code> flag and manually exchange auth codes. Port forwarding for callback (<code>oc port-forward</code>) failed due to network namespace issues</li>
+                <li class="warning-item"><strong>No native MCP integration</strong> — <code>gws</code> runs as raw shell commands, exposing CLI syntax and JSON output to the user with no abstraction layer</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot failure"><i class="fa-solid fa-xmark"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-rotate"></i> Persistence Issues</h3>
+              <span class="status-badge failure"><i class="fa-solid fa-circle-xmark"></i> Failure</span>
+            </div>
+            <div class="card-body">
+              <p>Container restarts lose environment variables, API keys, and MCP server processes. No secrets management, no auto-reconnect, no state persistence across sessions.</p>
+              <p>Each restart requires re-exporting keys and restarting OpenCode from scratch.</p>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="summary-box">
+        <h3><i class="fa-solid fa-chart-pie"></i> Section 1 Summary</h3>
+        <div class="summary-grid">
+          <div class="summary-stat">
+            <div class="value">18+</div>
+            <div class="label">Manual Steps Required</div>
+          </div>
+          <div class="summary-stat">
+            <div class="value">8+ hrs</div>
+            <div class="label">Time Spent Debugging</div>
+          </div>
+          <div class="summary-stat">
+            <div class="value">6</div>
+            <div class="label">Components Needing Fixes</div>
+          </div>
+        </div>
+        <div class="summary-list">
+          <h4>Components That Broke and Needed Fixing</h4>
+          <div class="broken-tags">
+            <span class="broken-tag"><i class="fa-solid fa-box-open"></i> fetch MCP npm package (404)</span>
+            <span class="broken-tag"><i class="fa-solid fa-microchip"></i> GLIBC version mismatch</span>
+            <span class="broken-tag"><i class="fa-solid fa-key"></i> OAuth in headless container</span>
+            <span class="broken-tag"><i class="fa-solid fa-network-wired"></i> Port-forward callback failures</span>
+            <span class="broken-tag"><i class="fa-solid fa-file-code"></i> Missing skill frontmatter</span>
+            <span class="broken-tag"><i class="fa-solid fa-memory"></i> MCP crash under memory pressure</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section class="section" id="demo">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div>
+          <h2 class="section-title">The Demo — Feature Comparison Tests</h2>
+          <p class="section-desc">Side-by-side evaluation of Cursor and OpenCode capabilities within Dev Spaces — with exact demo prompts for live presentation.</p>
+        </div>
+      </div>
+
+      <div class="comparison-grid">
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 1</div>
+              <div class="comparison-feature">Skills</div>
+            </div>
+            <span class="result-badge partial"><i class="fa-solid fa-circle-half-stroke"></i> Partial</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Built-in <code>create-skill</code> skill generates spec-compliant SKILL.md with proper frontmatter. Skills are auto-discovered on creation.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>Free model generated SKILL.md without required YAML frontmatter. Skill silently ignored. Required manual fix to add <code>name</code> and <code>description</code> fields.</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-keyboard"></i> Demo Prompt — Type This in OpenCode
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-label">Prompt</div>
+              <div class="demo-prompt-text">Clean up these rough meeting notes: attended standup, john said deployment blocked, maria fixed the auth bug, need to update docs, retro on friday</div>
+              <div class="demo-prompt-meta">
+                <p class="prereq"><strong>Prerequisites:</strong> <code>clean-notes</code> skill must exist at <code>.opencode/skills/clean-notes/SKILL.md</code> with valid YAML frontmatter (<code>name</code> and <code>description</code> fields).</p>
+                <p class="expected"><strong>Expected behavior:</strong> OpenCode discovers and applies the clean-notes skill, transforming the rough bullet fragments into structured meeting notes with headings, action items, and attendees.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 2</div>
+              <div class="comparison-feature">MCP Servers</div>
+            </div>
+            <span class="result-badge partial"><i class="fa-solid fa-circle-half-stroke"></i> Partial</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Auto-managed MCP lifecycle. Servers auto-reconnect on failure. Native integrations with clean abstractions.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>npm package disappeared from registry. MCP processes crash under memory pressure. Manual pip install needed as workaround.</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-keyboard"></i> Demo Prompt — Type This in OpenCode
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-label">Prompt</div>
+              <div class="demo-prompt-text">Fetch the contents of https://httpbin.org/json and save it to /projects/fetched-data.json</div>
+              <div class="demo-prompt-meta">
+                <p class="prereq"><strong>Prerequisites:</strong> Fetch MCP (<code>mcp-server-fetch</code> via pip3) and filesystem MCP (<code>@modelcontextprotocol/server-filesystem</code>) must be configured in <code>opencode.json</code>. Verify both MCP processes are running before the demo.</p>
+                <p class="expected"><strong>Expected behavior:</strong> OpenCode invokes the fetch MCP to retrieve JSON from httpbin.org, then uses the filesystem MCP to write the response to <code>/projects/fetched-data.json</code>. Confirm the file exists on disk after completion.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 3</div>
+              <div class="comparison-feature">Google Workspace</div>
+            </div>
+            <span class="result-badge pass"><i class="fa-solid fa-circle-check"></i> Pass</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Native MCP integration with clean abstraction. OAuth handled seamlessly via OS keychain. No CLI syntax exposed to users.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>Required MUSL binary (GLIBC mismatch), manual OAuth via <code>--no-browser</code>, port-forward failures, raw CLI commands visible in output. Works — but with significant manual effort.</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-keyboard"></i> Demo Prompts — Type These in OpenCode
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-label">Prompt 1 — Gmail</div>
+              <div class="demo-prompt-text">Read my latest 3 emails from Gmail and summarize them</div>
+              <div class="demo-prompt-separator">Then run</div>
+              <div class="demo-prompt-label">Prompt 2 — Google Slides</div>
+              <div class="demo-prompt-text">Create a new Google Slides presentation titled 'Red Hat Overview' with one slide about OpenShift</div>
+              <div class="demo-prompt-meta single-col">
+                <p class="prereq"><strong>Prerequisites:</strong> Install the MUSL <code>gws</code> CLI binary (GLIBC 2.34 compatible). Authenticate first with a fresh OAuth client: place <code>client_secret.json</code> from a new GCP project, then run <code>gws auth login --no-browser</code> and complete the manual code exchange. Confirm <code>gws gmail users messages list</code> works before the demo.</p>
+                <p class="expected"><strong>Expected behavior:</strong> OpenCode runs <code>gws</code> shell commands to list Gmail messages and return a summary, then creates a Google Slides deck via the Slides API. Raw CLI syntax and JSON output will be visible in the terminal — no MCP abstraction layer.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 4</div>
+              <div class="comparison-feature">Canvas</div>
+            </div>
+            <span class="result-badge fail"><i class="fa-solid fa-circle-xmark"></i> Fail</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Live <code>.canvas.tsx</code> React app renders beside chat. Interactive dashboards, charts, and tables with rich visual output.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>No native canvas feature. Third-party plugin requires tmux (unavailable in containers). Best alternative is generating static HTML files. Playwright MCP for browser automation killed by OOM (container memory limit).</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-ban"></i> No Demo Prompt — Feature Not Available
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-note">
+                <strong>Result: FAILED.</strong> OpenCode is terminal-based and has no native equivalent to Cursor's rich visual Canvas. There is no live React panel beside the chat — no interactive dashboards, charts, or tables rendered in-app. The best workaround is asking OpenCode to generate static HTML files, but this lacks the interactive, side-by-side experience Cursor provides.
+              </div>
+              <div class="demo-prompt-meta single-col" style="margin-top: 16px; border-top: none; padding-top: 0;">
+                <p class="expected"><strong>What to tell the audience:</strong> Show Cursor's Canvas feature live, then explain that OpenCode cannot replicate this in a headless Dev Spaces container — no tmux, no Playwright MCP (OOM under memory limits), and no built-in visual rendering layer.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 5</div>
+              <div class="comparison-feature">Subagents</div>
+            </div>
+            <span class="result-badge pass"><i class="fa-solid fa-circle-check"></i> Pass</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Parallel workers (<code>generalPurpose</code>, <code>explore</code>, <code>shell</code>, etc.) with dedicated context windows for specialized tasks.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>Three built-in subagents: General (full access), Explore (read-only codebase), Scout (external docs). Background subagents available via experimental flag. Comparable feature set.</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-keyboard"></i> Demo Prompt — Type This in OpenCode
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-label">Prompt</div>
+              <div class="demo-prompt-text">Use a subagent to explore the project structure and identify all configuration files</div>
+              <div class="demo-prompt-meta">
+                <p class="prereq"><strong>Prerequisites:</strong> OpenCode running with built-in subagents enabled. The Explore subagent (read-only codebase access) is the best fit for this demo — no custom agent setup required.</p>
+                <p class="expected"><strong>Expected behavior:</strong> OpenCode delegates to the Explore subagent, which scans the project tree and returns a list of configuration files (e.g., <code>opencode.json</code>, <code>devfile.yaml</code>, <code>.vscode/settings.json</code>, Kubernetes manifests). Watch for the subagent invocation indicator in the terminal output.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="comparison-card">
+          <div class="comparison-header">
+            <div>
+              <div class="comparison-test-num">Test 6</div>
+              <div class="comparison-feature">Custom Subagents</div>
+            </div>
+            <span class="result-badge pass"><i class="fa-solid fa-circle-check"></i> Pass</span>
+          </div>
+          <div class="comparison-body">
+            <div class="comparison-side">
+              <div class="comparison-side-label cursor"><i class="fa-solid fa-laptop-code"></i> Cursor</div>
+              <p>Custom agent types like <code>sa-reviewer</code> defined in <code>.cursor/agents/</code> with tailored prompts and permission controls.</p>
+            </div>
+            <div class="comparison-side">
+              <div class="comparison-side-label opencode"><i class="fa-solid fa-terminal"></i> OpenCode in Dev Spaces</div>
+              <p>Custom agents via <code>.opencode/agents/</code> markdown files or <code>opencode.json</code>. Same capability: custom prompts, per-tool permissions, model selection. CLI creation via <code>opencode agent create</code>.</p>
+            </div>
+          </div>
+          <div class="demo-prompt">
+            <div class="demo-prompt-header">
+              <i class="fa-solid fa-keyboard"></i> Demo Prompt — Type This in OpenCode
+            </div>
+            <div class="demo-prompt-body">
+              <div class="demo-prompt-label">Prompt</div>
+              <div class="demo-prompt-text">Use the sa-reviewer agent to perform a technical review of this project</div>
+              <div class="demo-prompt-meta">
+                <p class="prereq"><strong>Prerequisites:</strong> Custom agent <code>sa-reviewer</code> must be defined in <code>.opencode/agents/sa-reviewer.md</code> (or via <code>opencode agent create</code>) with a tailored system prompt for solution-architect-level technical reviews.</p>
+                <p class="expected"><strong>Expected behavior:</strong> OpenCode routes the request to the sa-reviewer custom agent, which performs a structured technical review of the project — architecture, configuration, security concerns, and improvement recommendations — using the agent's specialized prompt and permission set.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section class="section" id="persistence">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div>
+          <h2 class="section-title">Making It Stick — Persistence in Dev Spaces</h2>
+          <p class="section-desc">How to survive container restarts — what persists, what doesn't, and how to automate recovery with devfile postStart commands.</p>
+        </div>
+      </div>
+
+      <div class="timeline">
+
+        <article class="timeline-item">
+          <div class="timeline-dot success"><i class="fa-solid fa-check"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-shield-halved"></i> Implemented Persistence Solution</h3>
+              <span class="status-badge success"><i class="fa-solid fa-circle-check"></i> Deployed</span>
+            </div>
+            <div class="card-body">
+              <p>The following DevWorkspace patch was applied to survive container restarts and eliminate manual re-setup after every session:</p>
+              <ul>
+                <li><strong>Volume mounts</strong> — DevWorkspace patched to persist three critical paths on PVC:
+                  <code>/home/user/.opencode</code> (OpenCode binary, config, skills, agents),
+                  <code>/home/user/.local</code> (pip packages including <code>mcp-server-fetch</code>),
+                  <code>/home/user/.config</code> (gws OAuth credentials at <code>~/.config/gws/credentials.enc</code>)
+                </li>
+                <li><strong>PATH environment variable</strong> — Set directly in the DevWorkspace spec so OpenCode and pip-installed MCP servers are available immediately on startup, without relying on <code>.bashrc</code>:
+                  <pre><code>env:
+  - name: PATH
+    value: '/home/user/.opencode/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'</code></pre>
+                </li>
+                <li><strong>postStart auto-install</strong> — Devfile <code>postStart</code> command installs OpenCode and MCP fetch server on first boot (idempotent — skips if already present):
+                  <pre><code>if ! command -v opencode >/dev/null 2>&1; then
+  curl -fsSL https://opencode.ai/install | bash
+fi
+pip3 install --quiet mcp-server-fetch
+opencode --version</code></pre>
+                </li>
+                <li><strong>Google Workspace auth</strong> — Fresh OAuth client created in a new GCP project. <code>client_secret.json</code> placed in the workspace, then authenticated via <code>gws auth login --no-browser</code> with manual code exchange. Credentials persist on PVC at <code>~/.config/gws/</code> thanks to the volume mount.</li>
+              </ul>
+              <p>With this patch in place, OpenCode binary, MCP packages, skills, custom agents, and gws credentials all survive DevWorkspace restarts.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-terminal"></i> OpenCode Binary</h3>
+              <span class="status-badge warning"><i class="fa-solid fa-circle-exclamation"></i> Warning</span>
+            </div>
+            <div class="card-body">
+              <p><strong>Problem:</strong> Binary at <code>~/.opencode/bin/opencode</code> persists on PVC, but PATH is lost on restart.</p>
+              <p><strong>Fix:</strong> Add to devfile <code>postStart</code> or <code>.bashrc</code> on persistent volume:</p>
+              <pre><code>echo 'export PATH="$HOME/.opencode/bin:$PATH"' >> ~/.bashrc</code></pre>
+              <p><strong>Better:</strong> Install via devfile postStart command so it's automated. <em>Addressed by the implemented solution above.</em></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot failure"><i class="fa-solid fa-xmark"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-server"></i> MCP Server Packages</h3>
+              <span class="status-badge failure"><i class="fa-solid fa-circle-xmark"></i> Failure</span>
+            </div>
+            <div class="card-body">
+              <p><strong>Problem:</strong> <code>pip install mcp-server-fetch</code> is lost on restart — pip packages install to <code>/home/user/.local/</code> which is NOT persistent.</p>
+              <p><strong>Fix:</strong> Use absolute path in <code>opencode.json</code> AND add pip install to devfile postStart:</p>
+              <pre><code>pip3 install mcp-server-fetch</code></pre>
+              <p>Use full path in config: <code>/home/user/.local/bin/mcp-server-fetch</code></p>
+              <p><em>Addressed by the implemented solution above — <code>/home/user/.local</code> volume mount plus postStart pip install.</em></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot failure"><i class="fa-solid fa-xmark"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-key"></i> API Keys &amp; Secrets</h3>
+              <span class="status-badge failure"><i class="fa-solid fa-circle-xmark"></i> Failure</span>
+            </div>
+            <div class="card-body">
+              <p><strong>Problem:</strong> Environment variables lost on restart. <code>config.json</code> with API keys is insecure.</p>
+              <p><strong>Fix:</strong> Use Dev Spaces User Secrets or Kubernetes Secrets mounted as env vars in devfile:</p>
+              <pre><code>env:
+  - name: ANTHROPIC_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: ai-api-keys
+        key: anthropic</code></pre>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-brands fa-google"></i> Google Workspace Credentials</h3>
+              <span class="status-badge warning"><i class="fa-solid fa-circle-exclamation"></i> Warning</span>
+            </div>
+            <div class="card-body">
+              <p><strong>Problem:</strong> <code>~/.config/gws/credentials.enc</code> persists IF <code>/home/user</code> is on PVC, but MUSL binary and encryption key may be lost.</p>
+              <p><strong>Fix:</strong> Ensure gws binary is installed via devfile, store encryption key in secrets.</p>
+              <p><em>Addressed by the implemented solution above — <code>/home/user/.config</code> volume mount persists gws OAuth credentials across restarts.</em></p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot failure"><i class="fa-solid fa-xmark"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-puzzle-piece"></i> VS Code Extensions</h3>
+              <span class="status-badge failure"><i class="fa-solid fa-circle-xmark"></i> Failure</span>
+            </div>
+            <div class="card-body">
+              <p><strong>Problem:</strong> Extensions installed at <code>/checode/remote/extensions/</code> which is NOT persistent. Extensions can crash the IDE.</p>
+              <p><strong>Fix:</strong> Use <code>.vscode/extensions.json</code> with Open VSX recommendations (auto-installs on startup). Never manually unpack extensions into che-code directories.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="timeline-item">
+          <div class="timeline-dot success"><i class="fa-solid fa-check"></i></div>
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-file-code"></i> Complete Devfile Solution</h3>
+              <span class="status-badge success"><i class="fa-solid fa-circle-check"></i> Success</span>
+            </div>
+            <div class="card-body">
+              <p>A complete <code>devfile.yaml</code> that automates everything:</p>
+              <pre><code>schemaVersion: 2.3.0
+metadata:
+  name: ai-workspace
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi9-latest
+      env:
+        - name: PATH
+          value: '/home/user/.opencode/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+commands:
+  - id: setup-ai-tools
+    exec:
+      component: tools
+      commandLine: |
+        # Install OpenCode
+        if ! command -v opencode >/dev/null 2>&1; then
+          curl -fsSL https://opencode.ai/install | bash
+        fi
+        # Install MCP fetch server
+        pip3 install --quiet mcp-server-fetch
+        # Verify
+        opencode --version
+        echo "AI tools ready"
+events:
+  postStart:
+    - setup-ai-tools</code></pre>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Key Takeaways -->
+    <section class="section" id="takeaways">
+      <div class="takeaways">
+        <h2><i class="fa-solid fa-lightbulb"></i> Key Takeaways</h2>
+        <ul class="takeaway-list">
+          <li>
+            <div class="takeaway-icon"><i class="fa-solid fa-wrench"></i></div>
+            <div class="takeaway-text"><strong>OpenCode CAN replicate many Cursor features</strong>, but requires extensive manual plumbing — every integration is a DIY project with no guardrails.</div>
+          </li>
+          <li>
+            <div class="takeaway-icon"><i class="fa-solid fa-robot"></i></div>
+            <div class="takeaway-text">The <strong>free model produces lower quality outputs</strong> — missing frontmatter, less spec awareness, and silent failures that require manual debugging to discover.</div>
+          </li>
+          <li>
+            <div class="takeaway-icon"><i class="fa-solid fa-heart-crack"></i></div>
+            <div class="takeaway-text"><strong>Container environments are fragile</strong> — npm packages disappear, processes crash under memory pressure, and all state is lost on restart.</div>
+          </li>
+          <li>
+            <div class="takeaway-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
+            <div class="takeaway-text"><strong>No orchestration layer</strong> means every integration — MCP servers, OAuth, secrets, skills — must be configured, debugged, and maintained by hand.</div>
+          </li>
+          <li>
+            <div class="takeaway-icon"><i class="fa-solid fa-hard-drive"></i></div>
+            <div class="takeaway-text"><strong>Persistence is the hidden killer</strong> — every container restart loses PATH, pip packages, API keys, and MCP server processes. A complete devfile with postStart automation is essential but adds significant maintenance overhead.</div>
+          </li>
+          <li class="highlight">
+            <div class="takeaway-icon"><i class="fa-solid fa-rocket"></i></div>
+            <div class="takeaway-text">This is exactly the gap that <strong>"Kaiden"</strong> (an intelligent orchestrator) would fill — automated setup, secrets management, MCP lifecycle management, and model quality governance out of the box.</div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="timestamp">
+      <i class="fa-solid fa-calendar-check"></i>
+      Report generated: <strong id="report-timestamp"></strong>
+    </div>
+    <div>Red Hat OpenShift Dev Spaces · Integration Evaluation</div>
+  </footer>
+
+  <script>
+    // Set report timestamp
+    document.getElementById('report-timestamp').textContent =
+      new Date().toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        timeZoneName: 'short'
+      });
+
+    // Sticky header shadow on scroll
+    const header = document.getElementById('header');
+    window.addEventListener('scroll', () => {
+      header.classList.toggle('scrolled', window.scrollY > 10);
+    }, { passive: true });
+
+    // Active nav link highlighting
+    const sections = document.querySelectorAll('.section');
+    const navLinks = document.querySelectorAll('.nav a');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -50% 0px' });
+
+    sections.forEach(section => observer.observe(section));
+  </script>
+
+</body>
+</html>

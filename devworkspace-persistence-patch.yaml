@@ -1,0 +1,31 @@
+# Patch your DevWorkspace to persist OpenCode configuration across container restarts.
+# Apply with: oc patch devworkspace <name> --type merge --patch-file devworkspace-persistence-patch.yaml
+#
+# This mounts three critical paths on the DevWorkspace PVC so that OpenCode binary,
+# pip packages, and gws OAuth credentials survive restarts.
+
+spec:
+  template:
+    spec:
+      containers:
+        - name: tools
+          env:
+            - name: PATH
+              value: '/home/user/.opencode/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+          volumeMounts:
+            - name: opencode-data
+              mountPath: /home/user/.opencode
+            - name: local-data
+              mountPath: /home/user/.local
+            - name: config-data
+              mountPath: /home/user/.config
+      volumes:
+        - name: opencode-data
+          persistentVolumeClaim:
+            claimName: opencode-pvc
+        - name: local-data
+          persistentVolumeClaim:
+            claimName: opencode-pvc
+        - name: config-data
+          persistentVolumeClaim:
+            claimName: opencode-pvc

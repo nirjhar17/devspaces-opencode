@@ -1,0 +1,29 @@
+# Secrets and credentials — never commit these
+.env
+.env.*
+client_secret.json
+credentials.json
+*credentials*
+*.pem
+*.key
+
+# OpenCode local state
+.opencode/cache/
+.opencode/sessions/
+
+# Google Workspace OAuth
+.config/gws/
+
+# OS and editor
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node / Python artifacts
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/

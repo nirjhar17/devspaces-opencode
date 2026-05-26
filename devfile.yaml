@@ -1,0 +1,29 @@
+schemaVersion: 2.3.0
+metadata:
+  name: ai-workspace
+  displayName: OpenCode AI Workspace
+  description: Dev Spaces workspace with OpenCode, MCP servers, and persistent AI tool configuration
+components:
+  - name: tools
+    container:
+      image: quay.io/devfile/universal-developer-image:ubi9-latest
+      env:
+        - name: PATH
+          value: '/home/user/.opencode/bin:/home/user/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
+commands:
+  - id: setup-ai-tools
+    exec:
+      component: tools
+      commandLine: |
+        # Install OpenCode (idempotent)
+        if ! command -v opencode >/dev/null 2>&1; then
+          curl -fsSL https://opencode.ai/install | bash
+        fi
+        # Install Python-based fetch MCP (npm package was removed from registry)
+        pip3 install --quiet mcp-server-fetch
+        # Verify installation
+        opencode --version
+        echo "AI tools ready"
+events:
+  postStart:
+    - setup-ai-tools

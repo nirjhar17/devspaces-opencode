@@ -1,0 +1,23 @@
+{
+  "$schema": "https://opencode.ai/config.schema.json",
+  "provider": {
+    "anthropic": {
+      "apiKey": "${ANTHROPIC_API_KEY}"
+    }
+  },
+  "model": "anthropic/claude-sonnet-4-20250514",
+  "mcp": {
+    "fetch": {
+      "command": "/home/user/.local/bin/mcp-server-fetch",
+      "args": []
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "/projects"
+      ]
+    }
+  }
+}

@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OADP Demo — Cheat Sheet</title>
+    <style>
+        :root {
+            --rh-red: #ee0000;
+            --rh-dark: #151515;
+            --gray-80: #292929;
+            --gray-60: #4d4d4d;
+            --gray-40: #a3a3a3;
+            --green: #3e8635;
+            --blue: #0066cc;
+            --orange: #ca6c0f;
+            --purple: #5e40be;
+            --teal: #147878;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Red Hat Text', -apple-system, sans-serif;
+            background: var(--rh-dark);
+            color: #eee;
+            line-height: 1.6;
+        }
+        .top-bar { background: var(--rh-red); height: 4px; }
+        header {
+            background: var(--gray-80);
+            padding: 1.2rem 2rem;
+            border-bottom: 1px solid #333;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        header h1 { font-size: 1.4rem; font-weight: 700; }
+        .env-info {
+            font-size: 0.75rem;
+            color: var(--gray-40);
+            background: #111;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem; }
+
+        /* Use Case Sections */
+        .usecase {
+            margin-bottom: 2.5rem;
+            border: 1px solid #333;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .usecase-header {
+            padding: 0.8rem 1.2rem;
+            font-weight: 700;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .usecase-header .num {
+            background: var(--rh-red);
+            color: #fff;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        .usecase-header .talk {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--gray-40);
+            margin-left: auto;
+            font-style: italic;
+        }
+        .usecase-body { padding: 1rem 1.2rem; background: var(--gray-80); }
+
+        .talk-point {
+            background: #1a2a1a;
+            border-left: 3px solid var(--green);
+            padding: 0.6rem 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.85rem;
+            color: #bde0bd;
+        }
+        .talk-point strong { color: #7fff7f; }
+
+        .cmd-block {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            border-radius: 6px;
+            margin-bottom: 0.8rem;
+            overflow: hidden;
+        }
+        .cmd-label {
+            background: #1a1a2a;
+            padding: 0.3rem 0.8rem;
+            font-size: 0.7rem;
+            color: var(--gray-40);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cmd-label .copy-btn {
+            background: var(--blue);
+            border: none;
+            color: #fff;
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+            font-size: 0.65rem;
+            cursor: pointer;
+        }
+        .cmd-label .copy-btn:hover { background: #004499; }
+        .cmd-code {
+            padding: 0.8rem 1rem;
+            font-family: 'Red Hat Mono', 'Fira Code', monospace;
+            font-size: 0.82rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            color: #e0e0e0;
+            line-height: 1.5;
+        }
+
+        .expected {
+            background: #0a1a1a;
+            border: 1px solid #1a3a3a;
+            border-radius: 4px;
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0.8rem;
+            font-size: 0.75rem;
+            color: var(--gray-40);
+            font-family: monospace;
+        }
+        .expected::before {
+            content: "✓ Expected output:";
+            display: block;
+            color: var(--teal);
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-family: sans-serif;
+        }
+
+        .warning {
+            background: #2a1a0a;
+            border-left: 3px solid var(--orange);
+            padding: 0.5rem 0.8rem;
+            margin-bottom: 0.8rem;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.8rem;
+            color: #f0c878;
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px dashed #333;
+            margin: 1rem 0;
+        }
+
+        .header-red { background: linear-gradient(135deg, #2a0a0a, var(--gray-80)); border-left: 4px solid var(--rh-red); }
+        .header-green { background: linear-gradient(135deg, #0a2a0a, var(--gray-80)); border-left: 4px solid var(--green); }
+        .header-blue { background: linear-gradient(135deg, #0a1a2a, var(--gray-80)); border-left: 4px solid var(--blue); }
+        .header-orange { background: linear-gradient(135deg, #2a1a0a, var(--gray-80)); border-left: 4px solid var(--orange); }
+        .header-purple { background: linear-gradient(135deg, #1a0a2a, var(--gray-80)); border-left: 4px solid var(--purple); }
+        .header-teal { background: linear-gradient(135deg, #0a2a2a, var(--gray-80)); border-left: 4px solid var(--teal); }
+
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            color: var(--gray-60);
+            font-size: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar"></div>
+    <header>
+        <h1>OADP Demo — Cheat Sheet</h1>
+        <div class="env-info">
+            admin / 8nNBRaQOyThSPiwz &nbsp;|&nbsp;
+            api.ocp.g982v.sandbox782.opentlc.com:6443 &nbsp;|&nbsp;
+            OCP 4.20 &nbsp;|&nbsp; OADP 1.5.5
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 0: PRE-DEMO CHECK -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-teal">
+                <span class="num">0</span>
+                Pre-Demo: Verify Everything Is Ready
+                <span class="talk">Before customer joins</span>
+            </div>
+            <div class="usecase-body">
+                <div class="cmd-block">
+                    <div class="cmd-label">Login & Verify <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc login https://api.ocp.g982v.sandbox782.opentlc.com:6443 --username=admin --password=8nNBRaQOyThSPiwz --insecure-skip-tls-verify
+
+oc get dpa -n openshift-adp
+oc get pods -n openshift-adp
+oc get bsl -n openshift-adp
+oc get pods -n demo-app</div>
+                </div>
+                <div class="expected">NAME       RECONCILED   AGE
+oadp-dpa   True         ...
+BSL: oadp-dpa-1  Phase: Available
+All pods Running in openshift-adp and demo-app</div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 1: SHOW THE OPERATOR INSTALL -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-red">
+                <span class="num">1</span>
+                Show OADP Operator & DPA (Already Installed)
+                <span class="talk">~3 min</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "OADP 1.5.5 is installed via OperatorHub. It installs Velero 1.16 under the hood.
+                    The key resource is the DataProtectionApplication (DPA) which configures backup locations and plugins."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Show operator and DPA <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get csv -n openshift-adp | grep oadp
+oc get dpa -n openshift-adp
+oc get dpa oadp-dpa -n openshift-adp -o yaml | head -40</div>
+                </div>
+
+                <div class="talk-point">
+                    <strong>Highlight:</strong> "Notice <code>nodeAgent.uploaderType: kopia</code> — this is new in 1.5.
+                    The old <code>spec.configuration.restic</code> field is deprecated. Kopia is faster and more efficient."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Show running components <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get pods -n openshift-adp
+oc get bsl -n openshift-adp</div>
+                </div>
+                <div class="expected">velero pod — the backup engine
+node-agent pod — handles file system backups (Kopia)
+controller-manager — OADP operator controller
+BSL: Available — connected to S3 storage</div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 2: BACKUP A STATELESS APP -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-green">
+                <span class="num">2</span>
+                Backup a Namespace (Stateless + PV)
+                <span class="talk">~5 min</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "Let's protect our demo application. It has a Deployment, Service, Route, and a PersistentVolume with data.
+                    OADP backs up both the Kubernetes resources AND the volume data."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Show the running app <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get all -n demo-app
+oc get pvc -n demo-app
+oc exec -n demo-app deployment/demo-nginx -- cat /var/www/html/data/important.txt</div>
+                </div>
+                <div class="expected">OADP Demo Data - Created at ...
+Customer records: 1500 entries
+Database backup: completed</div>
+
+                <hr class="divider">
+
+                <div class="talk-point">
+                    <strong>Say:</strong> "Now I create a Backup CR. OADP picks up the CR, Velero orchestrates it,
+                    Kopia streams volume data to S3. It's one YAML."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Create backup <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">cat <<'EOF' | oc apply -f -
+apiVersion: velero.io/v1
+kind: Backup
+metadata:
+  name: demo-backup-live
+  namespace: openshift-adp
+spec:
+  includedNamespaces:
+  - demo-app
+  storageLocation: oadp-dpa-1
+  defaultVolumesToFsBackup: true
+EOF</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Watch backup progress <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get backup demo-backup-live -n openshift-adp -w</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Check completed backup details <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get backup demo-backup-live -n openshift-adp -o jsonpath='{.status}' | python3 -m json.tool</div>
+                </div>
+                <div class="expected">phase: Completed
+itemsBackedUp: ~70
+Takes about 10-15 seconds</div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 3: SIMULATE DISASTER & RESTORE -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-orange">
+                <span class="num">3</span>
+                Simulate Disaster & Restore
+                <span class="talk">~5 min — the "wow" moment</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "Now let's simulate a disaster — someone accidentally deletes the entire namespace.
+                    Everything is gone: pods, services, routes, PVCs, data. Let's bring it all back."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">💥 Delete the namespace (simulate disaster) <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc delete namespace demo-app</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Confirm it's gone <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get namespace demo-app 2>&1 || echo "Namespace gone!"
+oc get pods -n demo-app 2>&1 || echo "No pods exist!"</div>
+                </div>
+
+                <div class="warning">⏳ Wait ~15 seconds for namespace to fully terminate before restoring.</div>
+
+                <hr class="divider">
+
+                <div class="talk-point">
+                    <strong>Say:</strong> "Now we restore. One Restore CR pointing to our backup — OADP recreates
+                    the namespace, redeployes all manifests, restores PV data. Complete recovery."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">🔄 Create Restore <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">cat <<'EOF' | oc apply -f -
+apiVersion: velero.io/v1
+kind: Restore
+metadata:
+  name: demo-restore-live
+  namespace: openshift-adp
+spec:
+  backupName: demo-backup-live
+  includedNamespaces:
+  - demo-app
+  restorePVs: true
+EOF</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Watch restore progress <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get restore demo-restore-live -n openshift-adp -w</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Verify everything is back <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get pods -n demo-app
+oc get pvc -n demo-app
+oc exec -n demo-app deployment/demo-nginx -- cat /var/www/html/data/important.txt</div>
+                </div>
+                <div class="expected">Pod: Running
+PVC: Bound
+Data: "OADP Demo Data..." — fully restored!
+Complete recovery in under 30 seconds.</div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 4: SCHEDULED BACKUPS -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-purple">
+                <span class="num">4</span>
+                Scheduled Backups (Periodic Protection)
+                <span class="talk">~2 min</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "For production, you don't want manual backups. Use a Schedule CR — it's like a cron job
+                    that creates backups automatically with retention policies."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Create a schedule (every 5 min for demo) <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">cat <<'EOF' | oc apply -f -
+apiVersion: velero.io/v1
+kind: Schedule
+metadata:
+  name: demo-schedule
+  namespace: openshift-adp
+spec:
+  schedule: "*/5 * * * *"
+  template:
+    includedNamespaces:
+    - demo-app
+    defaultVolumesToFsBackup: true
+    ttl: 24h
+EOF</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Show the schedule <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get schedule -n openshift-adp
+oc get backup -n openshift-adp</div>
+                </div>
+
+                <div class="talk-point">
+                    <strong>Highlight:</strong> "In production, you'd set <code>schedule: '0 2 * * *'</code> for daily at 2 AM,
+                    with <code>ttl: 720h</code> for 30-day retention. Old backups auto-expire."
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 5: SELF-SERVICE (TALK ONLY) -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-blue">
+                <span class="num">5</span>
+                Self-Service: Namespace Admins (New in 1.5)
+                <span class="talk">~3 min — discuss, optional demo</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "New in OADP 1.5 — namespace admins can now do their own backups without cluster-admin.
+                    The cluster admin installs OADP and grants RBAC. Then dev teams manage their own data protection
+                    using NonAdmin custom resources."
+                </div>
+
+                <div class="talk-point">
+                    <strong>Key points:</strong><br>
+                    • Cluster admin stays in control via DPA policies<br>
+                    • Namespace admin uses: NonAdminBackup, NonAdminRestore, NonAdminBSL<br>
+                    • Approval workflow: auto (default) or manual for BSL requests<br>
+                    • Each team only sees their own namespace's backups
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Show NonAdmin CRDs are available <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc get crd | grep nonadmin</div>
+                </div>
+                <div class="expected">nonadminbackups.oadp.openshift.io
+nonadminbackupstoragelocations.oadp.openshift.io
+nonadminrestores.oadp.openshift.io
+nonadmindownloadrequests.oadp.openshift.io</div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">(Optional) Show a NonAdminBackup example <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code"># As a namespace admin, they would create:
+cat <<'EOF'
+apiVersion: oadp.openshift.io/v1alpha1
+kind: NonAdminBackup
+metadata:
+  name: my-team-backup
+  namespace: demo-app        # their namespace
+spec:
+  backupSpec:
+    includedNamespaces:
+    - demo-app
+    defaultVolumesToFsBackup: true
+EOF</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- USE CASE 6: VELERO CLI -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header header-teal">
+                <span class="num">6</span>
+                Velero CLI: Describe & Logs
+                <span class="talk">~2 min — if customer asks</span>
+            </div>
+            <div class="usecase-body">
+                <div class="talk-point">
+                    <strong>Say:</strong> "You can also use the Velero CLI from within the pod for troubleshooting and detailed inspection."
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">Set up velero alias <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">alias velero="oc -n openshift-adp exec deployment/velero -c velero -- ./velero"</div>
+                </div>
+
+                <div class="cmd-block">
+                    <div class="cmd-label">List and describe backups <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">velero backup get
+velero backup describe demo-backup-live
+velero backup logs demo-backup-live | tail -20</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- CLEANUP -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <div class="usecase">
+            <div class="usecase-header" style="background: var(--gray-80); border-left: 4px solid var(--gray-60);">
+                <span class="num" style="background: var(--gray-60);">✕</span>
+                Cleanup (After Demo)
+            </div>
+            <div class="usecase-body">
+                <div class="cmd-block">
+                    <div class="cmd-label">Remove demo resources <button class="copy-btn" onclick="copyCmd(this)">Copy</button></div>
+                    <div class="cmd-code">oc delete schedule demo-schedule -n openshift-adp
+oc delete backup --all -n openshift-adp
+oc delete restore --all -n openshift-adp
+oc delete namespace demo-app</div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        OADP 1.5.5 | OCP 4.20.22 | Velero 1.16 | Kopia | Demo Cluster: g982v.sandbox782.opentlc.com
+    </footer>
+
+    <script>
+        function copyCmd(btn) {
+            const code = btn.closest('.cmd-block').querySelector('.cmd-code').textContent;
+            navigator.clipboard.writeText(code).then(() => {
+                btn.textContent = 'Copied!';
+                setTimeout(() => btn.textContent = 'Copy', 1500);
+            });
+        }
+    </script>
+</body>
+</html>
